@@ -1,19 +1,12 @@
-# Does a wide ETH/BTC spread tend to narrow?
+# When ETH pulls ahead of BTC, does it give back the gains?
 
-I started with a simple idea: if ETH gets unusually expensive relative to BTC, does it give some of that move back? I used a 60-day z-score of the log price ratio and asked whether it predicted the next tradable day's ETH return minus BTC return.
+I looked at days when ETH was unusually expensive relative to BTC compared with the previous 60 days. I wanted to see if ETH tended to fall back the next day.
 
-**The data gave me little reason to trade it.** The training slope was positive, the opposite of what mean reversion predicts. A zero-centered Bayesian prior pulled it from +8.08 to +6.30 basis points per z-score unit. The approximate 95% credible interval ran from −2.89 to +15.49 bp.
+**I didn't find a reliable pattern.** In the data I used to build the model, ETH leaned toward staying ahead. On 618 later days, a strategy based on that pattern lost money, even before trading fees.
 
-| Fixed signal | Holdout return, no fees | Holdout return, 5 bp per dollar traded | Max drawdown at 5 bp |
-|---|---:|---:|---:|
-| OLS | −6.19% | −9.57% | −16.55% |
-| Bayesian shrinkage | −4.96% | −7.90% | −13.69% |
+I also tried a Bayesian version that bets less when the evidence is weak. It lost **7.90% after fees**, compared with **9.57%** for the plain regression. Smaller bets helped limit the loss in this test.
 
-Shrinking the slope reduced exposure and made the loss smaller. Both variants lost money before fees, and the result gives no reason to prefer the spread signal to sitting in cash.
-
-## Read the notebook
-
-[ETH/BTC spread study](eth_btc_spread.ipynb) goes from prices to signal, posterior, and backtest in four code cells. It uses daily BTC and ETH data from 2019 to September 2024. The fit uses trades ending before January 2023. The holdout has 618 entries. Each signal uses the close, trades at the next open, and pays for turnover on both legs. Borrow, funding, and market impact are excluded.
+[See the four-cell notebook](eth_btc_spread.ipynb) for the model, the timing of trades, and the results at different fee levels.
 
 ## Run it
 
@@ -22,4 +15,4 @@ python -m pip install numpy pandas yfinance jupyter
 jupyter notebook eth_btc_spread.ipynb
 ```
 
-The saved outputs use a supplied historical price snapshot. The notebook downloads bars from Yahoo Finance by default, so a data revision can change the results. To use a local snapshot, place `prices.csv` alongside the notebook with a date index and two column-header rows: field (`Open` or `Close`), then ticker (`ETH-USD` or `BTC-USD`).
+The notebook downloads daily prices from Yahoo Finance. The saved results are from a historical price snapshot. To use your own snapshot, put a `prices.csv` next to the notebook with dates as the index and two header rows for price field (`Open` or `Close`) and ticker (`ETH-USD` or `BTC-USD`).
